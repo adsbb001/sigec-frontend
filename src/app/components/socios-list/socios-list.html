@@ -59,3 +59,10 @@
     </tbody>
   </table>
 </div>
+
+@if (mostrarFormulario()) {
+  <app-socio-form
+    [socio]="socioAEditar()"
+    (guardado)="alGuardar()"
+    (cancelado)="alCancelar()" />
+}
