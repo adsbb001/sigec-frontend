@@ -2,10 +2,12 @@ import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Socio } from '../../models/socio';
 import { SocioService } from '../../services/socio';
+import { SocioFormComponent } from '../socio-form/socio-form';
+
 
 @Component({
   selector: 'app-socios-list',
-  imports: [CommonModule],
+  imports: [CommonModule,SocioFormComponent],
   templateUrl: './socios-list.html',
   styleUrl: './socios-list.css',
 })
@@ -15,6 +17,8 @@ export class SociosList implements OnInit {
   termino = signal('');
   cargando = signal(false);
   error = signal<string | null>(null);
+  mostrarFormulario = signal(false);
+  socioAEditar = signal<Socio | null>(null);
 
   constructor(private socioService: SocioService) {}
 
@@ -68,6 +72,23 @@ export class SociosList implements OnInit {
   }
 
   // Se implementan en el Bloque 4 (formulario)
-  nuevo(): void {}
-  editar(socio: Socio): void {}
+  // Ahora sí hacen algo
+  nuevo(): void {
+    this.socioAEditar.set(null); // null = socio nuevo
+    this.mostrarFormulario.set(true);
+  }
+
+  editar(socio: Socio): void {
+    this.socioAEditar.set(socio); // pasamos el socio a editar
+    this.mostrarFormulario.set(true);
+  }
+
+  alGuardar(): void {
+    this.mostrarFormulario.set(false);
+    this.cargar(); // refrescamos la tabla
+  }
+
+  alCancelar(): void {
+    this.mostrarFormulario.set(false);
+  }
 }
