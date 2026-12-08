@@ -1,0 +1,61 @@
+<div class="toolbar">
+  <input
+    type="text"
+    placeholder="Buscar por nombre o documento…"
+    [value]="termino()"
+    (input)="alBuscar($event)">
+  <div class="espacio"></div>
+  <button class="btn btn-primary" (click)="nuevo()">+ Nuevo socio</button>
+</div>
+
+@if (error()) {
+  <div class="aviso-error">{{ error() }}</div>
+}
+
+<div class="card">
+  <table>
+    <thead>
+    <tr>
+      <th>Documento</th>
+      <th>Nombre</th>
+      <th>Teléfono</th>
+      <th class="num">Puestos</th>
+      <th class="num">Deuda pendiente</th>
+      <th>Estado</th>
+      <th></th>
+    </tr>
+    </thead>
+    <tbody>
+      @if (cargando()) {
+        <tr><td colspan="7" class="vacio">Cargando…</td></tr>
+      } @else if (socios().length === 0) {
+        <tr><td colspan="7" class="vacio">Sin resultados</td></tr>
+      } @else {
+        @for (s of socios(); track s.id) {
+          <tr>
+            <td>{{ s.documento }}</td>
+            <td><b>{{ s.nombres }}</b></td>
+            <td>{{ s.telefono || '—' }}</td>
+            <td class="num">{{ s.totalPuestos }}</td>
+            <td class="num">{{ s.deudaPendiente | currency:'PEN':'S/ ':'1.2-2' }}</td>
+            <td>
+              @if (s.activo) {
+                <span class="badge b-activo">Activo</span>
+              } @else {
+                <span class="badge b-inactivo">Inactivo</span>
+              }
+            </td>
+            <td class="acciones">
+              <button class="btn btn-sm" (click)="editar(s)">Editar</button>
+              @if (s.activo) {
+                <button class="btn btn-sm" (click)="desactivar(s)">Desactivar</button>
+              } @else {
+                <button class="btn btn-sm" (click)="activar(s)">Activar</button>
+              }
+            </td>
+          </tr>
+        }
+      }
+    </tbody>
+  </table>
+</div>
