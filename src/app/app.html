@@ -5,6 +5,7 @@
             [class.activo]="vistaActual() === 'socios'">Socios</button>
     <button (click)="vistaActual.set('puestos')"
             [class.activo]="vistaActual() === 'puestos'">Puestos</button>
+    <button (click)="vistaActual.set('caja')" [class.activo]="vistaActual() === 'caja'">Caja / Cobrar</button>
   </div>
 
   @if (vistaActual() === 'socios') {
@@ -13,6 +14,9 @@
   } @else if (vistaActual() === 'puestos') {
     <h1 class="titulo-vista">Puestos</h1>
     <app-puestos-list />
+  }@else if (vistaActual() === 'caja') {
+      <h1 class="titulo-vista">Caja — registrar pagos</h1>
+      <app-caja-cobrar />
   }
 
 </div>
