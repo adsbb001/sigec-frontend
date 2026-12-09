@@ -1,4 +1,18 @@
 <div style="padding: 22px; max-width: 1100px; margin: 0 auto;">
-  <h1 style="font-size: 17px; margin: 0 0 18px;">Socios</h1>
-  <app-socios-list />
+
+  <div class="switch-temporal">
+    <button (click)="vistaActual.set('socios')"
+            [class.activo]="vistaActual() === 'socios'">Socios</button>
+    <button (click)="vistaActual.set('puestos')"
+            [class.activo]="vistaActual() === 'puestos'">Puestos</button>
+  </div>
+
+  @if (vistaActual() === 'socios') {
+    <h1 class="titulo-vista">Socios</h1>
+    <app-socios-list />
+  } @else if (vistaActual() === 'puestos') {
+    <h1 class="titulo-vista">Puestos</h1>
+    <app-puestos-list />
+  }
+
 </div>

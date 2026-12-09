@@ -1,0 +1,57 @@
+<div class="toolbar">
+  <input type="text" placeholder="Buscar por código, sección o dueño…"
+         [value]="termino()" (input)="alBuscar($event)">
+  <div class="espacio"></div>
+  <button class="btn btn-primary" (click)="nuevo()">+ Nuevo puesto</button>
+</div>
+
+@if (error()) {
+  <div class="aviso-error">{{ error() }}</div>
+}
+
+<div class="card">
+  <table>
+    <thead>
+    <tr>
+      <th>Código</th>
+      <th>Sección</th>
+      <th>Dueño</th>
+      <th class="num">Deuda pendiente</th>
+      <th></th>
+    </tr>
+    </thead>
+    <tbody>
+      @if (cargando()) {
+        <tr><td colspan="5" class="vacio">Cargando…</td></tr>
+      } @else if (puestos().length === 0) {
+        <tr><td colspan="5" class="vacio">Sin resultados</td></tr>
+      } @else {
+        @for (p of puestos(); track p.id) {
+          <tr>
+            <td><b>{{ p.codigo }}</b></td>
+            <td>{{ p.seccion }}</td>
+            <td>
+              @if (p.tipoDueno === 'ASOCIACION') {
+                <span class="badge b-asoc">Asociación</span>
+              } @else {
+                <span class="badge b-socio">Socio</span> {{ p.socioNombre }}
+              }
+            </td>
+            <td class="num">{{ p.deudaPendiente | currency:'PEN':'S/ ':'1.2-2' }}</td>
+            <td class="acciones">
+              <button class="btn btn-sm" (click)="editar(p)">Editar</button>
+            </td>
+          </tr>
+        }
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (mostrarFormulario()) {
+  <app-puesto-form
+    [puesto]="puestoAEditar()"
+    (guardado)="alGuardar()"
+    (cancelado)="alCancelar()" />
+}
+
