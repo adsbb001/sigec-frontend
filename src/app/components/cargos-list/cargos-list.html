@@ -1,0 +1,81 @@
+<div class="nota">
+  Cada fila es <b>un servicio facturado por separado</b> (un ítem). No se puede repetir un cargo
+  para el mismo puesto, concepto y periodo.
+</div>
+
+<div class="toolbar">
+  <select [value]="estado()" (change)="alCambiarEstado($event)">
+    <option value="">Todos los estados</option>
+    <option value="PENDIENTE">Pendientes</option>
+    <option value="PAGADO">Pagados</option>
+    <option value="ANULADO">Anulados</option>
+  </select>
+  <input type="month" [value]="periodo()" (input)="alCambiarPeriodo($event)"
+         title="Filtrar por periodo (vacío = todos)">
+  <input type="text" class="buscar" placeholder="Buscar puesto, socio o concepto…"
+         [value]="texto()" (input)="alBuscar($event)">
+  <div class="espacio"></div>
+  <button class="btn btn-primary" (click)="nuevo()">+ Cargo individual</button>
+</div>
+
+@if (error()) {
+  <div class="aviso-error">{{ error() }}</div>
+}
+@if (mensajeExito()) {
+  <div class="aviso-exito">{{ mensajeExito() }}</div>
+}
+
+<div class="card">
+  <table>
+    <thead>
+    <tr>
+      <th>#</th>
+      <th>Puesto</th>
+      <th>Dueño</th>
+      <th>Concepto</th>
+      <th>Periodo</th>
+      <th class="num">Monto</th>
+      <th>Estado</th>
+      <th></th>
+    </tr>
+    </thead>
+    <tbody>
+      @if (cargando()) {
+        <tr><td colspan="8" class="vacio">Cargando…</td></tr>
+      } @else if (cargosFiltrados().length === 0) {
+        <tr><td colspan="8" class="vacio">Sin cargos con esos filtros</td></tr>
+      } @else {
+        @for (c of cargosFiltrados(); track c.id) {
+          <tr>
+            <td>{{ c.id }}</td>
+            <td><b>{{ c.puestoCodigo }}</b></td>
+            <td>{{ c.duenoNombre }}</td>
+            <td>{{ c.conceptoNombre }}</td>
+            <td>{{ c.periodo }}</td>
+            <td class="num">{{ c.monto | currency:'PEN':'S/ ':'1.2-2' }}</td>
+            <td>
+              @if (c.estado === 'PENDIENTE') {
+                <span class="badge b-pend">Pendiente</span>
+              } @else if (c.estado === 'PAGADO') {
+                <span class="badge b-pag">Pagado</span>
+              } @else {
+                <span class="badge b-anul" [title]="c.motivoAnulacion || ''">Anulado</span>
+              }
+            </td>
+            <td class="acciones">
+              @if (c.estado === 'PENDIENTE') {
+                <button class="btn btn-sm btn-danger" (click)="anular(c)">Anular</button>
+              }
+            </td>
+          </tr>
+        }
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (mostrarFormulario()) {
+  <app-cargo-form
+    (guardado)="alGuardar()"
+    (cancelado)="alCancelar()" />
+}

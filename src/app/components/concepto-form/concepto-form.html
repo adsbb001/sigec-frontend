@@ -1,0 +1,40 @@
+<div class="overlay" (click)="cancelar()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <h3>{{ editando ? 'Editar concepto' : 'Nuevo concepto de cobro' }}</h3>
+
+    @if (mensajeError()) {
+      <div class="aviso-error">{{ mensajeError() }}</div>
+    }
+
+    <form [formGroup]="formulario" (ngSubmit)="guardar()">
+      <div class="campo">
+        <label>Nombre del motivo de cobro</label>
+        <input formControlName="nombre" placeholder="Ej. Agua, Fiestas patronales…">
+        @if (campoInvalido('nombre')) {
+          <span class="error">El nombre es obligatorio (máx. 60 caracteres)</span>
+        }
+      </div>
+
+      <div class="campo">
+        <label>Descripción</label>
+        <input formControlName="descripcion" placeholder="Ej. Consumo eléctrico del puesto">
+        @if (campoInvalido('descripcion')) {
+          <span class="error">Máximo 200 caracteres</span>
+        }
+      </div>
+
+      <div class="campo">
+        <label>Monto sugerido (S/)</label>
+        <input type="number" step="0.01" min="0" formControlName="montoSugerido">
+        @if (campoInvalido('montoSugerido')) {
+          <span class="error">El monto no puede ser negativo</span>
+        }
+      </div>
+
+      <div class="modal-pie">
+        <button type="button" class="btn" (click)="cancelar()">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>

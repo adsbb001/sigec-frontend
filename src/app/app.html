@@ -5,7 +5,12 @@
             [class.activo]="vistaActual() === 'socios'">Socios</button>
     <button (click)="vistaActual.set('puestos')"
             [class.activo]="vistaActual() === 'puestos'">Puestos</button>
-    <button (click)="vistaActual.set('caja')" [class.activo]="vistaActual() === 'caja'">Caja / Cobrar</button>
+    <button (click)="vistaActual.set('conceptos')"
+            [class.activo]="vistaActual() === 'conceptos'">Conceptos de cobro</button>
+    <button (click)="vistaActual.set('cargos')"
+            [class.activo]="vistaActual() === 'cargos'">Cargos</button>
+    <button (click)="vistaActual.set('caja')"
+            [class.activo]="vistaActual() === 'caja'">Caja / Cobrar</button>
   </div>
 
   @if (vistaActual() === 'socios') {
@@ -14,9 +19,15 @@
   } @else if (vistaActual() === 'puestos') {
     <h1 class="titulo-vista">Puestos</h1>
     <app-puestos-list />
-  }@else if (vistaActual() === 'caja') {
-      <h1 class="titulo-vista">Caja — registrar pagos</h1>
-      <app-caja-cobrar />
+  } @else if (vistaActual() === 'conceptos') {
+    <h1 class="titulo-vista">Conceptos de cobro</h1>
+    <app-conceptos-list />
+  } @else if (vistaActual() === 'cargos') {
+    <h1 class="titulo-vista">Cargos (deudas)</h1>
+    <app-cargos-list />
+  } @else if (vistaActual() === 'caja') {
+    <h1 class="titulo-vista">Caja — registrar pagos</h1>
+    <app-caja-cobrar />
   }
 
 </div>

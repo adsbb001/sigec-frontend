@@ -17,3 +17,10 @@ export interface Cargo {
   anuladoAt: string | null;
   motivoAnulacion: string | null;
 }
+
+export interface CargoForm {
+  puestoId: number;
+  conceptoId: number;
+  periodo: string; // formato AAAA-MM
+  monto: number;
+}
