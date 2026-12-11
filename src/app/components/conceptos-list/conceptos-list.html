@@ -1,1 +1,64 @@
-<p>conceptos-list works!</p>
+<div class="nota">
+  Los motivos de cobro <b>no están fijados en el sistema</b>: aquí se crean según se necesiten
+  (luz, seguridad, mantenimiento, o cualquier otro).
+</div>
+
+<div class="toolbar">
+  <div class="espacio"></div>
+  <button class="btn btn-primary" (click)="nuevo()">+ Nuevo concepto</button>
+</div>
+
+@if (error()) {
+  <div class="aviso-error">{{ error() }}</div>
+}
+
+<div class="card">
+  <table>
+    <thead>
+    <tr>
+      <th>Concepto</th>
+      <th>Descripción</th>
+      <th class="num">Monto sugerido</th>
+      <th>Estado</th>
+      <th></th>
+    </tr>
+    </thead>
+    <tbody>
+      @if (cargando()) {
+        <tr><td colspan="5" class="vacio">Cargando…</td></tr>
+      } @else if (conceptos().length === 0) {
+        <tr><td colspan="5" class="vacio">Aún no hay conceptos de cobro</td></tr>
+      } @else {
+        @for (c of conceptos(); track c.id) {
+          <tr>
+            <td><b>{{ c.nombre }}</b></td>
+            <td>{{ c.descripcion || '—' }}</td>
+            <td class="num">{{ c.montoSugerido | currency:'PEN':'S/ ':'1.2-2' }}</td>
+            <td>
+              @if (c.activo) {
+                <span class="badge b-activo">Activo</span>
+              } @else {
+                <span class="badge b-inactivo">Inactivo</span>
+              }
+            </td>
+            <td class="acciones">
+              <button class="btn btn-sm" (click)="editar(c)">Editar</button>
+              @if (c.activo) {
+                <button class="btn btn-sm" (click)="desactivar(c)">Desactivar</button>
+              } @else {
+                <button class="btn btn-sm" (click)="activar(c)">Activar</button>
+              }
+            </td>
+          </tr>
+        }
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (mostrarFormulario()) {
+  <app-concepto-form
+    [concepto]="conceptoAEditar()"
+    (guardado)="alGuardar()"
+    (cancelado)="alCancelar()" />
+}
