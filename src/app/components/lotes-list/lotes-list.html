@@ -1,0 +1,64 @@
+<div class="nota">
+  Cada carga masiva queda registrada como un <b>lote</b>. Al anular un lote se anulan todos sus
+  cargos pendientes; si alguno ya fue pagado, primero hay que anular ese recibo.
+</div>
+
+@if (error()) {
+  <div class="aviso-error">{{ error() }}</div>
+}
+@if (mensajeExito()) {
+  <div class="aviso-exito">{{ mensajeExito() }}</div>
+}
+
+<div class="card">
+  <table>
+    <thead>
+    <tr>
+      <th>#</th>
+      <th>Fecha</th>
+      <th>Concepto</th>
+      <th>Periodo</th>
+      <th>Alcance</th>
+      <th class="num">Monto/puesto</th>
+      <th class="num">Creados</th>
+      <th class="num">Omitidos</th>
+      <th class="num">Total</th>
+      <th>Estado</th>
+      <th></th>
+    </tr>
+    </thead>
+    <tbody>
+      @if (cargando()) {
+        <tr><td colspan="11" class="vacio">Cargando…</td></tr>
+      } @else if (lotes().length === 0) {
+        <tr><td colspan="11" class="vacio">Aún no hay cargas masivas</td></tr>
+      } @else {
+        @for (l of lotes(); track l.id) {
+          <tr>
+            <td>{{ l.id }}</td>
+            <td>{{ l.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+            <td><b>{{ l.conceptoNombre }}</b></td>
+            <td>{{ l.periodo }}</td>
+            <td>{{ alcanceTexto(l) }}</td>
+            <td class="num">{{ l.monto | currency:'PEN':'S/ ':'1.2-2' }}</td>
+            <td class="num">{{ l.creados }}</td>
+            <td class="num">{{ l.omitidos }}</td>
+            <td class="num">{{ l.montoTotal | currency:'PEN':'S/ ':'1.2-2' }}</td>
+            <td>
+              @if (l.estado === 'ACTIVO') {
+                <span class="badge b-activo">Activo</span>
+              } @else {
+                <span class="badge b-inactivo">Anulado</span>
+              }
+            </td>
+            <td class="acciones">
+              @if (l.estado === 'ACTIVO') {
+                <button class="btn btn-sm btn-danger" (click)="anular(l)">Anular lote</button>
+              }
+            </td>
+          </tr>
+        }
+      }
+    </tbody>
+  </table>
+</div>

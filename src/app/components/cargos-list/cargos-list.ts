@@ -3,13 +3,13 @@ import { CommonModule } from '@angular/common';
 import { Cargo, EstadoCargo } from '../../models/cargo';
 import { CargoService } from '../../services/cargo';
 import { CargoFormComponent } from '../cargo-form/cargo-form';
+import { CargaMasivaComponent } from '../carga-masiva/carga-masiva';
 
-// TEMPORAL: usuario que anula, hasta que haya login (igual que en la caja)
 const USUARIO_ID = 2;
 
 @Component({
   selector: 'app-cargos-list',
-  imports: [CommonModule, CargoFormComponent],
+  imports: [CommonModule, CargoFormComponent, CargaMasivaComponent],
   templateUrl: './cargos-list.html',
   styleUrl: './cargos-list.css',
 })
@@ -22,8 +22,8 @@ export class CargosList implements OnInit {
   error = signal<string | null>(null);
   mensajeExito = signal('');
   mostrarFormulario = signal(false);
+  mostrarMasiva = signal(false);
 
-  // El estado y el periodo se filtran en el servidor; el texto, aquí mismo
   cargosFiltrados = computed(() => {
     const q = this.texto().trim().toLowerCase();
     if (!q) return this.cargos();
@@ -103,5 +103,19 @@ export class CargosList implements OnInit {
 
   alCancelar(): void {
     this.mostrarFormulario.set(false);
+  }
+
+  abrirMasiva(): void {
+    this.mostrarMasiva.set(true);
+  }
+
+  alGenerarMasiva(mensaje: string): void {
+    this.mostrarMasiva.set(false);
+    this.mensajeExito.set(mensaje);
+    this.cargar();
+  }
+
+  alCancelarMasiva(): void {
+    this.mostrarMasiva.set(false);
   }
 }

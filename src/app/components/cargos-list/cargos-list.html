@@ -15,6 +15,7 @@
   <input type="text" class="buscar" placeholder="Buscar puesto, socio o concepto…"
          [value]="texto()" (input)="alBuscar($event)">
   <div class="espacio"></div>
+  <button class="btn" (click)="abrirMasiva()">⚡ Carga masiva</button>
   <button class="btn btn-primary" (click)="nuevo()">+ Cargo individual</button>
 </div>
 
@@ -78,4 +79,10 @@
   <app-cargo-form
     (guardado)="alGuardar()"
     (cancelado)="alCancelar()" />
+}
+
+@if (mostrarMasiva()) {
+  <app-carga-masiva
+    (generado)="alGenerarMasiva($event)"
+    (cancelado)="alCancelarMasiva()" />
 }

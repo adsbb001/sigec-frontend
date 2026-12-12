@@ -1,0 +1,104 @@
+<div class="overlay" (click)="cancelar()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <h3>Generación masiva de cargos</h3>
+
+    <div class="nota">
+      Se crea <b>un ítem por puesto</b> para el concepto elegido. Los cargos que ya existen se
+      omiten (no se duplican).
+    </div>
+
+    @if (mensajeError()) {
+      <div class="aviso-error">{{ mensajeError() }}</div>
+    }
+
+    <form [formGroup]="formulario" (ngSubmit)="generar()">
+      <div class="campo">
+        <label>Concepto</label>
+        <select formControlName="conceptoId">
+          <option [ngValue]="null" disabled>Selecciona un concepto</option>
+          @for (c of conceptos(); track c.id) {
+            <option [ngValue]="c.id">{{ c.nombre }}</option>
+          }
+        </select>
+        @if (campoInvalido('conceptoId')) {
+          <span class="error">Selecciona un concepto</span>
+        }
+      </div>
+
+      <div class="campo">
+        <label>Monto por puesto (S/)</label>
+        <input type="number" step="0.01" min="0.01" formControlName="monto">
+        @if (campoInvalido('monto')) {
+          <span class="error">El monto debe ser mayor a 0</span>
+        }
+      </div>
+
+      <div class="campo">
+        <label>Periodo</label>
+        <input type="month" formControlName="periodo">
+        @if (campoInvalido('periodo')) {
+          <span class="error">Indica el periodo (año y mes)</span>
+        }
+      </div>
+
+      <div class="campo">
+        <label>Alcance</label>
+        <select formControlName="alcance" (change)="alCambiarAlcance($event)">
+          <option value="TODOS">Todos los puestos</option>
+          <option value="SECCION">Por sección</option>
+          <option value="SOCIO">Por socio</option>
+        </select>
+      </div>
+
+      @if (alcance() === 'SECCION') {
+        <div class="campo">
+          <label>Sección</label>
+          <select formControlName="seccion">
+            <option [ngValue]="null" disabled>Selecciona una sección</option>
+            @for (s of secciones(); track s) {
+              <option [ngValue]="s">{{ s }}</option>
+            }
+          </select>
+          @if (campoInvalido('seccion')) {
+            <span class="error">Selecciona una sección</span>
+          }
+        </div>
+      }
+
+      @if (alcance() === 'SOCIO') {
+        <div class="campo">
+          <label>Socio</label>
+          <select formControlName="socioId">
+            <option [ngValue]="null" disabled>Selecciona un socio</option>
+            @for (s of socios(); track s.id) {
+              <option [ngValue]="s.id">{{ s.nombres }}</option>
+            }
+          </select>
+          @if (campoInvalido('socioId')) {
+            <span class="error">Selecciona un socio</span>
+          }
+        </div>
+      }
+
+      @if (previsualizacion(); as p) {
+        <div class="preview ok">
+          Se crearán <b>{{ p.cargosACrear }}</b> cargos por
+          <b>{{ p.montoTotal | currency:'PEN':'S/ ':'1.2-2' }}</b>
+          · {{ p.omitidos }} omitidos por ya existir.
+        </div>
+      } @else {
+        <div class="preview neutro">
+          Pulsa «Previsualizar» para ver el impacto antes de confirmar.
+        </div>
+      }
+
+      <div class="modal-pie">
+        <button type="button" class="btn" (click)="cancelar()">Cancelar</button>
+        <button type="button" class="btn" (click)="previsualizar()">Previsualizar</button>
+        <button type="submit" class="btn btn-primary" [disabled]="enviando()">
+          Confirmar generación
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
