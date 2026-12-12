@@ -8,7 +8,7 @@ import { LoteEmisionService } from '../../services/lote-emision';
 import { ConceptoCobroService } from '../../services/concepto-cobro';
 import { PuestoService } from '../../services/puesto';
 import { SocioService } from '../../services/socio';
-
+import { Router } from '@angular/router';
 const USUARIO_ID = 2;
 
 @Component({
@@ -26,6 +26,7 @@ export class CargaMasivaComponent implements OnInit {
   private conceptoService = inject(ConceptoCobroService);
   private puestoService = inject(PuestoService);
   private socioService = inject(SocioService);
+  private router = inject(Router);
 
   mensajeError = signal('');
   enviando = signal(false);
@@ -138,6 +139,7 @@ export class CargaMasivaComponent implements OnInit {
         this.generado.emit(
           `${lote.creados} cargos generados · ${lote.omitidos} omitidos por ya existir`,
         );
+        this.router.navigate(['/cargos']);
       },
       error: (err) => {
         this.enviando.set(false);
@@ -148,6 +150,7 @@ export class CargaMasivaComponent implements OnInit {
 
   cancelar(): void {
     this.cancelado.emit();
+    this.router.navigate(['/cargos']);
   }
 
   private armarSolicitud(): EmisionMasivaForm {
