@@ -1,38 +1,38 @@
-<div style="padding: 22px; max-width: 1100px; margin: 0 auto;">
+<div class="app">
 
-  <div class="switch-temporal">
-    <button (click)="vistaActual.set('socios')"
-            [class.activo]="vistaActual() === 'socios'">Socios</button>
-    <button (click)="vistaActual.set('puestos')"
-            [class.activo]="vistaActual() === 'puestos'">Puestos</button>
-    <button (click)="vistaActual.set('conceptos')"
-            [class.activo]="vistaActual() === 'conceptos'">Conceptos de cobro</button>
-    <button (click)="vistaActual.set('cargos')"
-            [class.activo]="vistaActual() === 'cargos'">Cargos</button>
-    <button (click)="vistaActual.set('lotes')"
-            [class.activo]="vistaActual() === 'lotes'">Lotes</button>
-    <button (click)="vistaActual.set('caja')"
-            [class.activo]="vistaActual() === 'caja'">Caja / Cobrar</button>
+  <aside class="sidebar">
+    <div class="marca">
+      <div class="logo">MC</div>
+      <div><h1>SIGEC</h1><span>Mercado Central</span></div>
+    </div>
+    <nav>
+      <div class="seccion">Principal</div>
+      <a routerLink="/panel" routerLinkActive="activo">Panel general</a>
+      <div class="seccion">Gestión</div>
+      <a routerLink="/socios" routerLinkActive="activo">Socios</a>
+      <a routerLink="/puestos" routerLinkActive="activo">Puestos</a>
+      <a routerLink="/conceptos" routerLinkActive="activo">Conceptos</a>
+      <a routerLink="/cargos" routerLinkActive="activo">Cargos</a>
+      <a routerLink="/carga-masiva" routerLinkActive="activo" class="subitem">Generación masiva</a>
+      <a routerLink="/lotes" routerLinkActive="activo" class="subitem">Lotes de emisión</a>
+      <a routerLink="/caja" routerLinkActive="activo">Caja / Cobrar</a>
+      <a routerLink="/reportes" routerLinkActive="activo">Reportes</a>
+    </nav>
+    <div class="pie">Asociación de comerciantes<br>Sistema de control · 2026</div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <h2>{{ titulo() }}</h2>
+      <div class="espacio"></div>
+      <div class="usuario">
+        <div class="avatar">T</div>
+        <div><b>Tesorero</b><br><small>Rol TESORERO</small></div>
+      </div>
+    </div>
+    <div class="contenido">
+      <router-outlet />
+    </div>
   </div>
-
-  @if (vistaActual() === 'socios') {
-    <h1 class="titulo-vista">Socios</h1>
-    <app-socios-list />
-  } @else if (vistaActual() === 'puestos') {
-    <h1 class="titulo-vista">Puestos</h1>
-    <app-puestos-list />
-  } @else if (vistaActual() === 'conceptos') {
-    <h1 class="titulo-vista">Conceptos de cobro</h1>
-    <app-conceptos-list />
-  } @else if (vistaActual() === 'cargos') {
-    <h1 class="titulo-vista">Cargos (deudas)</h1>
-    <app-cargos-list />
-  } @else if (vistaActual() === 'lotes') {
-    <h1 class="titulo-vista">Lotes de emisión</h1>
-    <app-lotes-list />
-  } @else if (vistaActual() === 'caja') {
-    <h1 class="titulo-vista">Caja — registrar pagos</h1>
-    <app-caja-cobrar />
-  }
 
 </div>

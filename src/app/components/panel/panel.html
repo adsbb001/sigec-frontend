@@ -1,0 +1,78 @@
+@if (error()) { <div class="aviso-error">{{ error() }}</div> }
+
+@if (cargando()) {
+  <p class="suave">Cargando panel…</p>
+} @else {
+
+  <div class="kpis">
+    <div class="kpi">
+      <div class="label">Puestos</div>
+      <div class="valor">{{ totalPuestos() }}</div>
+      <div class="sub">{{ puestosAsociacion() }} de la asociación</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Socios</div>
+      <div class="valor">{{ totalSocios() }}</div>
+      <div class="sub">con puesto asignado</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Por cobrar</div>
+      <div class="valor acento">{{ porCobrar() | currency:'PEN':'S/ ':'1.2-2' }}</div>
+      <div class="sub">{{ itemsPendientes() }} ítems pendientes</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Cobrado hoy</div>
+      <div class="valor ok">{{ cobradoHoy() | currency:'PEN':'S/ ':'1.2-2' }}</div>
+      <div class="sub">{{ pagosHoy().length }} recibos emitidos</div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>Alertas</h2>
+      @if (itemsPendientes() === 0) {
+        <div class="alerta ok">No hay deudas pendientes.</div>
+      } @else {
+        <div class="alerta">{{ itemsPendientes() }} ítems pendientes de cobro.</div>
+        @if (deudaAsociacion() > 0) {
+          <div class="alerta">La asociación acumula {{ deudaAsociacion() | currency:'PEN':'S/ ':'1.2-2' }} por cobrar.</div>
+        }
+        @if (itemsVencidos() > 0) {
+          <div class="alerta">{{ itemsVencidos() }} ítems vencidos (periodo anterior a {{ periodoActual() }}).</div>
+        }
+      }
+    </div>
+    <div class="card">
+      <h2>Recaudación — últimos 6 meses</h2>
+      <div class="barras">
+        @for (m of recaudacion(); track m.mes) {
+          <div class="barra" [title]="m.mes + ': S/ ' + m.total.toFixed(2)">
+            <i [style.height.%]="(m.total / maxRecaudacion()) * 100"></i>
+            <span>{{ m.mes.slice(5) }}</span>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Top morosos</h2>
+    <table>
+      <thead><tr><th>Dueño</th><th class="num">Ítems pendientes</th><th class="num">Deuda</th></tr></thead>
+      <tbody>
+        @if (morosos().length === 0) {
+          <tr><td colspan="3" class="vacio">Sin deudas pendientes</td></tr>
+        } @else {
+          @for (m of morosos(); track m.nombre) {
+            <tr>
+              <td><b>{{ m.nombre }}</b></td>
+              <td class="num">{{ m.items }}</td>
+              <td class="num">{{ m.deuda | currency:'PEN':'S/ ':'1.2-2' }}</td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+}
