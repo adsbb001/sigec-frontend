@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Puesto, PuestoForm } from '../models/puesto';
+import { Pagina } from '../models/pagina';
 
 @Injectable({ providedIn: 'root' })
 export class PuestoService {
@@ -31,5 +32,14 @@ export class PuestoService {
 
   eliminar(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
+
+  listarPaginado(busqueda: string, page: number, size: number): Observable<Pagina<Puesto>> {
+    let params = new HttpParams().set('page', page).set('size', size).set('sort', 'codigo,asc');
+
+    if (busqueda.trim()) {
+      params = params.set('busqueda', busqueda.trim());
+    }
+    return this.http.get<Pagina<Puesto>>(`${this.apiUrl}/paginado`, { params });
   }
 }
