@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Socio, SocioForm } from '../models/socio';
+import { Pagina } from '../models/pagina';
 
 @Injectable({
   providedIn: 'root',
@@ -39,5 +40,12 @@ export class SocioService {
     return this.http.put<Socio>(`${this.apiUrl}/${id}/activar`, {});
   }
 
+  listarPaginado(busqueda: string, page: number, size: number): Observable<Pagina<Socio>> {
+    let params = new HttpParams().set('page', page).set('size', size).set('sort', 'nombres,asc');
 
+    if (busqueda.trim()) {
+      params = params.set('busqueda', busqueda.trim());
+    }
+    return this.http.get<Pagina<Socio>>(`${this.apiUrl}/paginado`, { params });
+  }
 }
