@@ -1,38 +1,46 @@
-<div class="app">
+@if (enLogin()) {
+  <router-outlet />
+} @else {
+  <div class="app">
 
-  <aside class="sidebar">
-    <div class="marca">
-      <div class="logo">MC</div>
-      <div><h1>SIGEC</h1><span>Mercado Central</span></div>
-    </div>
-    <nav>
-      <div class="seccion">Principal</div>
-      <a routerLink="/panel" routerLinkActive="activo">Panel general</a>
-      <div class="seccion">Gestión</div>
-      <a routerLink="/socios" routerLinkActive="activo">Socios</a>
-      <a routerLink="/puestos" routerLinkActive="activo">Puestos</a>
-      <a routerLink="/conceptos" routerLinkActive="activo">Conceptos</a>
-      <a routerLink="/cargos" routerLinkActive="activo">Cargos</a>
-      <a routerLink="/carga-masiva" routerLinkActive="activo" class="subitem">Generación masiva</a>
-      <a routerLink="/lotes" routerLinkActive="activo" class="subitem">Lotes de emisión</a>
-      <a routerLink="/caja" routerLinkActive="activo">Caja / Cobrar</a>
-      <a routerLink="/reportes" routerLinkActive="activo">Reportes</a>
-    </nav>
-    <div class="pie">Asociación de comerciantes<br>Sistema de control · 2026</div>
-  </aside>
+    <aside class="sidebar">
+      <div class="marca">
+        <div class="logo">MC</div>
+        <div><h1>SIGEC</h1><span>Mercado Central</span></div>
+      </div>
+      <nav>
+        <div class="seccion">Principal</div>
+        <a routerLink="/panel" routerLinkActive="activo">Panel general</a>
+        <div class="seccion">Gestión</div>
+        <a routerLink="/socios" routerLinkActive="activo">Socios</a>
+        <a routerLink="/puestos" routerLinkActive="activo">Puestos</a>
+        <a routerLink="/conceptos" routerLinkActive="activo">Conceptos</a>
+        <a routerLink="/cargos" routerLinkActive="activo">Cargos</a>
+        <a routerLink="/carga-masiva" routerLinkActive="activo" class="subitem">Generación masiva</a>
+        <a routerLink="/lotes" routerLinkActive="activo" class="subitem">Lotes de emisión</a>
+        <a routerLink="/caja" routerLinkActive="activo">Caja / Cobrar</a>
+        <a routerLink="/reportes" routerLinkActive="activo">Reportes</a>
+      </nav>
+      <div class="pie">Asociación de comerciantes<br>Sistema de control · 2026</div>
+    </aside>
 
-  <div class="main">
-    <div class="topbar">
-      <h2>{{ titulo() }}</h2>
-      <div class="espacio"></div>
-      <div class="usuario">
-        <div class="avatar">T</div>
-        <div><b>Tesorero</b><br><small>Rol TESORERO</small></div>
+    <div class="main">
+      <div class="topbar">
+        <h2>{{ titulo() }}</h2>
+        <div class="espacio"></div>
+        <div class="usuario">
+          <div class="avatar">{{ inicial() }}</div>
+          <div>
+            <b>{{ usuario()?.nombre || usuario()?.username }}</b><br>
+            <small>Rol {{ usuario()?.rol }}</small>
+          </div>
+          <button type="button" class="btn-salir" (click)="cerrarSesion()">Cerrar sesión</button>
+        </div>
+      </div>
+      <div class="contenido">
+        <router-outlet />
       </div>
     </div>
-    <div class="contenido">
-      <router-outlet />
-    </div>
-  </div>
 
-</div>
+  </div>
+}

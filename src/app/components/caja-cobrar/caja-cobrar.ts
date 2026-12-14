@@ -6,6 +6,8 @@ import { MetodoPago, Pago, PagoForm } from '../../models/pago';
 import { PagoService } from '../../services/pago';
 import { Socio } from '../../models/socio';
 import { SocioService } from '../../services/socio';
+import { inject } from '@angular/core';
+import { AuthService } from '../../services/auth';
 
 // TEMPORAL: usuario que cobra, hasta que haya login (2 = tesorero)
 const USUARIO_ID = 2;
@@ -42,6 +44,8 @@ export class CajaCobrar implements OnInit {
     this.cargarCargos();
     this.cargarRecibos();
   }
+
+  auth = inject(AuthService);
 
   // Activos, o inactivos que aún tengan deuda pendiente
   sociosEnCaja = computed(() => {
