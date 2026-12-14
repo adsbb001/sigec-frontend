@@ -96,7 +96,7 @@
               @else { <span class="badge b-inactivo">Anulado</span> }
             </td>
             <td>
-              @if (p.estado === 'EMITIDO') {
+              @if (p.estado === 'EMITIDO' && auth.esAdmin()) {
                 <button class="btn btn-sm btn-danger" (click)="anularRecibo(p)">Anular</button>
               }
             </td>

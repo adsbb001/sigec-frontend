@@ -1,7 +1,8 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable,computed, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { Sesion } from '../models/sesion';
+
 
 const STORAGE_KEY = 'sigec_sesion';
 
@@ -15,11 +16,12 @@ export class AuthService {
   constructor(private http: HttpClient) {}
 
   usuario = this.sesion.asReadonly();
+  esAdmin = computed(() => this.usuario()?.rol === 'ADMIN');
 
   iniciarSesion(username: string, password: string): Observable<Sesion> {
-    return this.http.post<Sesion>(`${this.apiUrl}/login`, { username, password }).pipe(
-      tap((datos) => this.guardarSesion(datos)),
-    );
+    return this.http
+      .post<Sesion>(`${this.apiUrl}/login`, { username, password })
+      .pipe(tap((datos) => this.guardarSesion(datos)));
   }
 
   cerrarSesion(): void {
