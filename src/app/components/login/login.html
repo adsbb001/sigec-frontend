@@ -1,0 +1,40 @@
+<div class="login-fondo">
+  <div class="login-card">
+    <div class="login-marca">
+      <div class="logo">MC</div>
+      <div>
+        <h1>SIGEC</h1>
+        <span>Mercado Central</span>
+      </div>
+    </div>
+
+    <h2>Iniciar sesión</h2>
+    <p class="login-ayuda">Ingresa con tu usuario de administrador o tesorero.</p>
+
+    @if (mensajeError()) {
+      <div class="aviso-error">{{ mensajeError() }}</div>
+    }
+
+    <form [formGroup]="formulario" (ngSubmit)="ingresar()">
+      <div class="campo">
+        <label>Usuario</label>
+        <input formControlName="username" autocomplete="username" placeholder="Ej. tesorero">
+        @if (campoInvalido('username')) {
+          <span class="error">El usuario es obligatorio</span>
+        }
+      </div>
+
+      <div class="campo">
+        <label>Contraseña</label>
+        <input type="password" formControlName="password" autocomplete="current-password">
+        @if (campoInvalido('password')) {
+          <span class="error">La contraseña es obligatoria</span>
+        }
+      </div>
+
+      <button type="submit" class="btn btn-primary" [disabled]="enviando()">
+        {{ enviando() ? 'Ingresando…' : 'Ingresar' }}
+      </button>
+    </form>
+  </div>
+</div>
