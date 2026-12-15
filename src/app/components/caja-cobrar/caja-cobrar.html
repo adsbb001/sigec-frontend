@@ -1,0 +1,108 @@
+@if (mensajeError()) { <div class="aviso-error">{{ mensajeError() }}</div> }
+@if (mensajeExito()) { <div class="aviso-exito">{{ mensajeExito() }}</div> }
+
+<div class="caja-grid">
+
+  <div class="card">
+    <h2>1 · Seleccionar deudas a cobrar</h2>
+    <div class="toolbar">
+      <select [value]="filtroDueno()" (change)="cambiarFiltro($event)">
+        <option value="">Selecciona un dueño…</option>
+        @for (s of sociosEnCaja(); track s.id) {
+          <option [value]="s.id">Socio: {{ s.nombres }}{{ s.activo ? '' : ' (inactivo)' }}</option>
+        }
+        <option value="ASOCIACION">Dueño: Asociación</option>
+      </select>
+    </div>
+    <table>
+      <thead>
+      <tr><th></th><th>Puesto</th><th>Concepto</th><th>Periodo</th><th class="num">Monto</th></tr>
+      </thead>
+      <tbody>
+        @if (!filtroDueno()) {
+          <tr><td colspan="5" class="vacio">Selecciona un dueño para ver sus deudas</td></tr>
+        } @else if (cargosFiltrados().length === 0) {
+          <tr><td colspan="5" class="vacio">Este dueño no tiene deudas pendientes</td></tr>
+        } @else {
+          @for (c of cargosFiltrados(); track c.id) {
+            <tr>
+              <td><input type="checkbox" [checked]="estaSeleccionado(c.id)" (change)="toggleCargo(c.id, $event)"></td>
+              <td><b>{{ c.puestoCodigo }}</b></td>
+              <td>{{ c.conceptoNombre }}</td>
+              <td>{{ c.periodo }}</td>
+              <td class="num">{{ c.monto | currency:'PEN':'S/ ':'1.2-2' }}</td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>2 · Recibo de pago</h2>
+    <div class="recibo-items">
+      @if (itemsSeleccionados().length === 0) {
+        <span class="suave">Ningún ítem seleccionado.</span>
+      } @else {
+        @for (c of itemsSeleccionados(); track c.id) {
+          <div class="recibo-linea">
+            <span>{{ c.puestoCodigo }} · {{ c.conceptoNombre }}</span>
+            <span class="num">{{ c.monto | currency:'PEN':'S/ ':'1.2-2' }}</span>
+          </div>
+        }
+      }
+    </div>
+    <div class="total-fila">
+      <span class="suave">TOTAL A PAGAR</span>
+      <span class="total-grande">{{ total() | currency:'PEN':'S/ ':'1.2-2' }}</span>
+    </div>
+    <div class="campo">
+      <label>Método de pago</label>
+      <select [value]="metodo()" (change)="cambiarMetodo($event)">
+        <option value="EFECTIVO">Efectivo</option>
+        <option value="YAPE">Yape</option>
+        <option value="PLIN">Plin</option>
+        <option value="TRANSFERENCIA">Transferencia</option>
+      </select>
+    </div>
+
+    <button class="btn btn-primary btn-block" [disabled]="!haySeleccion()" (click)="registrar()">Registrar pago</button>
+    <p class="nota-regla">No se permiten pagos parciales. Cada ítem se paga completo.</p>
+  </div>
+
+</div>
+
+<div class="card">
+  <h2>Recibos de hoy</h2>
+  <table>
+    <thead>
+    <tr><th>Recibo</th><th>Socio</th><th>Hora</th><th>Método</th><th class="num">Ítems</th><th class="num">Total</th><th>Estado</th><th>Opciones</th><th></th></tr>
+    </thead>
+    <tbody>
+      @if (recibosHoy().length === 0) {
+        <tr><td colspan="8" class="vacio">Aún no hay recibos hoy</td></tr>
+      } @else {
+        @for (p of recibosHoy(); track p.id) {
+          <tr>
+            <td><b>{{ p.numero }}</b></td>
+            <td>{{ p.detalles[0]?.socioNombre || 'Asociación' }}</td>
+            <td>{{ p.createdAt | date:'HH:mm' }}</td>
+            <td>{{ p.metodo }}</td>
+            <td class="num">{{ p.detalles.length }}</td>
+            <td class="num">{{ p.total | currency:'PEN':'S/ ':'1.2-2' }}</td>
+
+            <td>
+              @if (p.estado === 'EMITIDO') { <span class="badge b-activo">Emitido</span> }
+              @else { <span class="badge b-inactivo">Anulado</span> }
+            </td>
+            <td>
+              @if (p.estado === 'EMITIDO') {
+                <button class="btn btn-sm btn-danger" (click)="anularRecibo(p)">Anular</button>
+              }
+            </td>
+          </tr>
+        }
+      }
+    </tbody>
+  </table>
+</div>

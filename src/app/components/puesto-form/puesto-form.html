@@ -1,0 +1,55 @@
+<div class="overlay" (click)="cancelar()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <h3>{{ editando ? 'Editar puesto' : 'Nuevo puesto' }}</h3>
+
+    @if (mensajeError()) {
+      <div class="aviso-error">{{ mensajeError() }}</div>
+    }
+
+    <form [formGroup]="formulario" (ngSubmit)="guardar()">
+      <div class="campo">
+        <label>Código</label>
+        <input formControlName="codigo" placeholder="Ej. P-008">
+        @if (campoInvalido('codigo')) {
+          <span class="error">Código inválido: letras, números y guiones simples, máx. 10</span>
+        }
+      </div>
+
+      <div class="campo">
+        <label>Sección</label>
+        <input formControlName="seccion" placeholder="Ej. Abarrotes">
+        @if (campoInvalido('seccion')) {
+          <span class="error">La sección es obligatoria</span>
+        }
+      </div>
+
+      <div class="campo">
+        <label>Tipo de dueño</label>
+        <select formControlName="tipoDueno" (change)="alCambiarTipo($event)">
+          <option value="SOCIO">Socio</option>
+          <option value="ASOCIACION">Asociación</option>
+        </select>
+      </div>
+
+      @if (tipoDueno() === 'SOCIO') {
+        <div class="campo">
+          <label>Socio</label>
+          <select formControlName="socioId">
+            <option [ngValue]="null" disabled>Selecciona un socio</option>
+            @for (s of socios(); track s.id) {
+              <option [ngValue]="s.id">{{ s.nombres }}</option>
+            }
+          </select>
+          @if (campoInvalido('socioId')) {
+            <span class="error">Selecciona un socio</span>
+          }
+        </div>
+      }
+
+      <div class="modal-pie">
+        <button type="button" class="btn" (click)="cancelar()">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>

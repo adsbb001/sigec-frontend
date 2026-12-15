@@ -1,0 +1,30 @@
+.nota { background: #e6f2f1; border: 1px solid #cde5e3; border-radius: 8px;
+  padding: 10px 12px; margin-bottom: 14px; font-size: 13px; color: #1f2937; }
+
+.btn { padding: 8px 14px; border-radius: 8px; border: 1px solid #e3e6ea;
+  background: #fff; cursor: pointer; font: inherit; font-weight: 600; font-size: 13px; }
+.btn:hover { background: #f9fafb; }
+.btn-sm { padding: 4px 9px; font-size: 12px; font-weight: 500; }
+.btn-danger { color: #b91c1c; }
+
+.card { background: #fff; border: 1px solid #e3e6ea; border-radius: 10px;
+  padding: 16px; overflow-x: auto; }
+
+table { width: 100%; border-collapse: collapse; }
+th { font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: #6b7280;
+  text-align: left; padding: 8px 10px; border-bottom: 1px solid #e3e6ea; }
+td { padding: 9px 10px; border-bottom: 1px solid #eef0f3; font-size: 13.5px; }
+tr:hover td { background: #fafbfc; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.vacio { color: #6b7280; text-align: center; padding: 18px; }
+.acciones { white-space: nowrap; }
+
+.badge { display: inline-block; padding: 2px 9px; border-radius: 99px;
+  font-size: 11.5px; font-weight: 600; }
+.b-activo { background: #dcfce7; color: #166534; }
+.b-inactivo { background: #fee2e2; color: #991b1b; }
+
+.aviso-error { background: #fee2e2; border: 1px solid #fecaca; color: #991b1b;
+  border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; font-size: 13px; }
+.aviso-exito { background: #dcfce7; border: 1px solid #bbf7d0; color: #166534;
+  border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; font-size: 13px; }

@@ -1,0 +1,37 @@
+<div class="overlay" (click)="cancelar()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <h3>{{ editando ? 'Editar socio' : 'Nuevo socio' }}</h3>
+
+    @if (mensajeError()) {
+      <div class="aviso-error">{{ mensajeError() }}</div>
+    }
+
+    <form [formGroup]="formulario" (ngSubmit)="guardar()">
+      <div class="campo">
+        <label>Documento (DNI/RUC)</label>
+        <input formControlName="documento" placeholder="Ej. 45872134">
+        @if (campoInvalido('documento')) {
+          <span class="error">El documento es obligatorio</span>
+        }
+      </div>
+
+      <div class="campo">
+        <label>Nombres y apellidos</label>
+        <input formControlName="nombres" placeholder="Ej. María Quispe">
+        @if (campoInvalido('nombres')) {
+          <span class="error">El nombre es obligatorio</span>
+        }
+      </div>
+
+      <div class="campo">
+        <label>Teléfono</label>
+        <input formControlName="telefono" placeholder="Ej. 987 654 321">
+      </div>
+
+      <div class="modal-pie">
+        <button type="button" class="btn" (click)="cancelar()">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>
