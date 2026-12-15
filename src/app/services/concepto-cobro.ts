@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { ConceptoCobro, ConceptoCobroForm } from '../models/concepto-cobro';
+import { Pagina } from '../models/pagina';
 
 @Injectable({ providedIn: 'root' })
 export class ConceptoCobroService {
@@ -15,6 +16,11 @@ export class ConceptoCobroService {
 
   listarActivos(): Observable<ConceptoCobro[]> {
     return this.http.get<ConceptoCobro[]>(`${this.apiUrl}/activos`);
+  }
+
+  listarPaginado(page: number, size: number): Observable<Pagina<ConceptoCobro>> {
+    const params = new HttpParams().set('page', page).set('size', size).set('sort', 'nombre,asc');
+    return this.http.get<Pagina<ConceptoCobro>>(`${this.apiUrl}/paginado`, { params });
   }
 
   crear(datos: ConceptoCobroForm): Observable<ConceptoCobro> {

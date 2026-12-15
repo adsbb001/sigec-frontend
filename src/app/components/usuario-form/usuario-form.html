@@ -1,0 +1,41 @@
+<div class="overlay">
+  <div class="modal">
+    <h3>{{ esEdicion() ? 'Editar usuario' : 'Nuevo usuario' }}</h3>
+
+    @if (error()) {
+      <div class="aviso-error">{{ error() }}</div>
+    }
+
+    <form [formGroup]="formulario" (ngSubmit)="guardar()">
+      <div class="campo">
+        <label>Username</label>
+        <input formControlName="username" placeholder="usuario" />
+      </div>
+
+      <div class="campo">
+        <label>Nombre completo</label>
+        <input formControlName="nombreCompleto" placeholder="Nombre y apellido" />
+      </div>
+
+      <div class="campo">
+        <label>Contraseña {{ esEdicion() ? '(opcional, vacía = conservar)' : '' }}</label>
+        <input type="password" formControlName="password" placeholder="Mínimo 6 caracteres" />
+      </div>
+
+      <div class="campo">
+        <label>Rol</label>
+        <select formControlName="rol">
+          <option value="TESORERO">TESORERO</option>
+          <option value="ADMIN">ADMIN</option>
+        </select>
+      </div>
+
+      <div class="acciones">
+        <button type="button" class="btn" (click)="cancelar()" [disabled]="guardando()">Cancelar</button>
+        <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando…' : 'Guardar' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
