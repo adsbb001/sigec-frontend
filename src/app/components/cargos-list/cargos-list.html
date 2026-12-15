@@ -12,7 +12,7 @@
   </select>
   <input type="month" [value]="periodo()" (input)="alCambiarPeriodo($event)"
          title="Filtrar por periodo (vacío = todos)">
-  <input type="text" class="buscar" placeholder="Buscar puesto, socio o concepto…"
+  <input type="text" class="buscar" placeholder="Buscar en esta página…"
          [value]="texto()" (input)="alBuscar($event)">
   <div class="espacio"></div>
   <button class="btn" (click)="abrirMasiva()">⚡ Carga masiva</button>
@@ -74,6 +74,25 @@
     </tbody>
   </table>
 </div>
+
+@if (totalPaginas() > 0) {
+  <div class="paginacion">
+    <span class="info">
+      {{ totalElementos() }} cargos · página {{ paginaActual() + 1 }} de {{ totalPaginas() }}
+    </span>
+    <div class="espacio"></div>
+
+    <button class="btn btn-sm" [disabled]="esPrimera()" (click)="anterior()">Anterior</button>
+
+    @for (n of paginas(); track n) {
+      <button class="btn btn-sm"
+              [class.btn-primary]="n === paginaActual()"
+              (click)="irAPagina(n)">{{ n + 1 }}</button>
+    }
+
+    <button class="btn btn-sm" [disabled]="esUltima()" (click)="siguiente()">Siguiente</button>
+  </div>
+}
 
 @if (mostrarFormulario()) {
   <app-cargo-form

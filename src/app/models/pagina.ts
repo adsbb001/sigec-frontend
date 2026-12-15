@@ -7,4 +7,6 @@ export interface Pagina<T> {
     totalElements: number;
     totalPages: number;
   };
+
+  
 }
