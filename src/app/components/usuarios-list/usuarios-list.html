@@ -1,0 +1,69 @@
+<div class="toolbar">
+  <h2>Gestión de usuarios</h2>
+  <div class="espacio"></div>
+  <button class="btn btn-primary" (click)="nuevo()">Nuevo usuario</button>
+</div>
+
+@if (error()) {
+  <div class="aviso-error">{{ error() }}</div>
+}
+
+<div class="card">
+  <table>
+    <thead>
+    <tr>
+      <th>Username</th>
+      <th>Nombre completo</th>
+      <th>Rol</th>
+      <th>Estado</th>
+      <th>Creado</th>
+      <th>Acciones</th>
+    </tr>
+    </thead>
+    <tbody>
+      @if (cargando()) {
+        <tr><td colspan="6" class="vacio">Cargando…</td></tr>
+      } @else if (usuarios().length === 0) {
+        <tr><td colspan="6" class="vacio">No hay usuarios</td></tr>
+      } @else {
+        @for (u of usuarios(); track u.id) {
+          <tr>
+            <td><b>{{ u.username }}</b></td>
+            <td>{{ u.nombreCompleto }}</td>
+            <td>
+              @if (u.rol === 'ADMIN') {
+                <span class="badge b-admin">ADMIN</span>
+              } @else {
+                <span class="badge b-tesorero">TESORERO</span>
+              }
+            </td>
+            <td>
+              @if (u.activo) {
+                <span class="badge b-activo">Activo</span>
+              } @else {
+                <span class="badge b-inactivo">Inactivo</span>
+              }
+            </td>
+            <td>{{ u.createdAt | date:'dd/MM/yyyy' }}</td>
+            <td class="acciones">
+              <button class="btn btn-sm" (click)="editar(u)">Editar</button>
+              @if (u.activo) {
+                <button class="btn btn-sm btn-danger" (click)="desactivar(u)">Desactivar</button>
+              } @else {
+                <button class="btn btn-sm" (click)="activar(u)">Activar</button>
+              }
+            </td>
+          </tr>
+        }
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (mostrarFormulario()) {
+  <app-usuario-form
+    [usuario]="usuarioAEditar()"
+    (guardado)="alGuardar()"
+    (cancelado)="alCancelar()">
+  </app-usuario-form>
+}

@@ -15,3 +15,10 @@ export const guestGuard: CanActivateFn = () => {
   if (!auth.estaAutenticado()) return true;
   return router.createUrlTree(['/panel']);
 };
+
+export const adminGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  if (auth.esAdmin()) return true;
+  return router.createUrlTree(['/panel']);
+};

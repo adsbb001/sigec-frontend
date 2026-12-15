@@ -20,6 +20,10 @@
         <a routerLink="/lotes" routerLinkActive="activo" class="subitem">Lotes de emisión</a>
         <a routerLink="/caja" routerLinkActive="activo">Caja / Cobrar</a>
         <a routerLink="/reportes" routerLinkActive="activo">Reportes</a>
+        @if (esAdmin()) {
+          <div class="seccion">Administración</div>
+          <a routerLink="/usuarios" routerLinkActive="activo">Usuarios</a>
+        }
       </nav>
       <div class="pie">Asociación de comerciantes<br>Sistema de control · 2026</div>
     </aside>

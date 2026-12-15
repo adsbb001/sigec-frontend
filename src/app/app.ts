@@ -15,6 +15,7 @@ export class App {
 
   titulo = signal('Panel general');
   usuario = this.auth.usuario;
+  esAdmin = this.auth.esAdmin;
   enLogin = signal(false);
 
   inicial = computed(() => {
@@ -32,6 +33,7 @@ export class App {
     '/lotes': 'Lotes de emisión',
     '/caja': 'Caja — registrar pagos',
     '/reportes': 'Reportes',
+    '/usuarios': 'Gestión de usuarios',
   };
 
   constructor() {
