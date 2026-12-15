@@ -6,7 +6,7 @@ import { ConceptosList } from './components/conceptos-list/conceptos-list';
 import { CargosList } from './components/cargos-list/cargos-list';
 import { CargaMasivaComponent } from './components/carga-masiva/carga-masiva';
 import { LotesList } from './components/lotes-list/lotes-list';
-import { Placeholder } from './components/placeholder/placeholder';
+import { Reportes } from './components/reportes/reportes';
 import { Panel } from './components/panel/panel';
 import { Login } from './components/login/login';
 import { UsuariosList } from './components/usuarios-list/usuarios-list';
@@ -23,12 +23,7 @@ export const routes: Routes = [
   { path: 'carga-masiva', component: CargaMasivaComponent, canActivate: [authGuard] },
   { path: 'lotes', component: LotesList, canActivate: [authGuard] },
   { path: 'caja', component: CajaCobrar, canActivate: [authGuard] },
-  {
-    path: 'reportes',
-    component: Placeholder,
-    data: { titulo: 'Reportes' },
-    canActivate: [authGuard],
-  },
+  { path: 'reportes', component: Reportes, canActivate: [authGuard] },
   { path: 'usuarios', component: UsuariosList, canActivate: [authGuard, adminGuard] },
   { path: '**', redirectTo: 'panel' },
 ];
