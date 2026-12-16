@@ -1,0 +1,81 @@
+<div class="barra-acciones no-imprimir">
+  <p class="descripcion">
+    Deuda de socios con cargos pendientes de meses anteriores al actual. No incluye puestos de la asociación ni cargos anulados.
+  </p>
+  <div class="espacio"></div>
+  <button type="button" class="btn" [disabled]="cargando()" (click)="cargar()">Actualizar</button>
+  <button type="button" class="btn" [disabled]="!datos()" (click)="imprimir()">Imprimir</button>
+</div>
+
+@if (error()) {
+<div class="aviso-error">{{ error() }}</div>
+}
+
+@if (cargando() && !datos()) {
+<p class="vacio">Calculando morosidad…</p>
+}
+
+@if (datos(); as d) {
+<div class="imprimible">
+  <h2 class="titulo-impresion">Morosidad al {{ d.generadoEn }}</h2>
+
+  <div class="kpis">
+    <div class="kpi">
+      <div class="label">Deuda vencida</div>
+      <div class="valor" [class]="'valor ' + (d.deudaVencida > 0 ? 'mal' : 'ok')">
+        {{ d.deudaVencida | currency:'PEN':'S/ ':'1.2-2' }}
+      </div>
+      <div class="nota">{{ d.cargosVencidos | number:'1.0-0' }} cargos de meses anteriores</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Tasa de morosidad</div>
+      <div class="valor alerta">{{ d.tasaMorosidad | number:'1.1-1' }}%</div>
+      <div class="nota">De lo emitido en meses anteriores, lo que sigue sin pagarse</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Socios morosos</div>
+      <div class="valor">{{ d.sociosMorosos | number:'1.0-0' }}</div>
+      <div class="nota">de {{ d.sociosActivos | number:'1.0-0' }} socios activos</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Pendiente de {{ etiquetaPeriodo(d.periodoActual) }}</div>
+      <div class="valor">{{ d.deudaVigente | currency:'PEN':'S/ ':'1.2-2' }}</div>
+      <div class="nota">Aún no es mora</div>
+    </div>
+  </div>
+
+  @if (d.deudaVencida === 0) {
+  <div class="card"><p class="vacio">Ningún socio tiene deuda de meses anteriores.</p></div>
+  } @else {
+  <div class="bloques">
+    <ng-container *ngTemplateOutlet="bloque; context: { titulo: 'Por antigüedad', ayuda: 'Cuántos meses lleva la deuda', filas: d.porAntiguedad, alerta: true }" />
+    <ng-container *ngTemplateOutlet="bloque; context: { titulo: 'Por concepto', ayuda: 'Qué cobros se dejan de pagar', filas: d.porConcepto, alerta: false }" />
+    <ng-container *ngTemplateOutlet="bloque; context: { titulo: 'Por sección', ayuda: 'Dónde se concentra la deuda', filas: d.porSeccion, alerta: false }" />
+  </div>
+  }
+
+  <p class="pie">Generado el {{ d.generadoEn }} · Mes actual: {{ etiquetaPeriodo(d.periodoActual) }}</p>
+</div>
+}
+
+<ng-template #bloque let-titulo="titulo" let-ayuda="ayuda" let-filas="filas" let-alerta="alerta">
+  <section class="card">
+    <h2>{{ titulo }}</h2>
+    <p class="sub">{{ ayuda }}</p>
+    <ul class="lista">
+      @for (f of filas; track f.etiqueta) {
+      <li [class.sin-monto]="f.monto === 0">
+        <div class="fila-datos">
+          <span class="etiqueta">{{ f.etiqueta }}</span>
+          <b class="monto">{{ f.monto | currency:'PEN':'S/ ':'1.2-2' }}</b>
+        </div>
+        <div class="barra">
+          <div class="pista"><div class="relleno" [class.alerta]="alerta" [style.width.%]="ancho(f, filas)"></div></div>
+          <span class="pct">{{ f.porcentaje | number:'1.1-1' }}%</span>
+        </div>
+        <div class="meta">{{ f.socios }} {{ f.socios === 1 ? 'socio' : 'socios' }} · {{ f.cargos }} {{ f.cargos === 1 ? 'cargo' : 'cargos' }}</div>
+      </li>
+      }
+    </ul>
+  </section>
+</ng-template>

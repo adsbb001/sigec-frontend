@@ -1,0 +1,27 @@
+.intro { margin-bottom: 10px; }
+
+.selector { position: relative; max-width: 420px; margin-bottom: 16px; }
+.selector label { display: block; font-size: 12px; font-weight: 600; color: #374151; margin-bottom: 4px; }
+.selector input { width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1px solid #e3e6ea;
+  border-radius: 8px; font: inherit; background: #fff; }
+.selector input:focus { outline: 2px solid #e6f2f1; border-color: #0f766e; }
+.opciones { position: absolute; z-index: 5; left: 0; right: 0; margin: 4px 0 0; padding: 4px; list-style: none;
+  background: #fff; border: 1px solid #e3e6ea; border-radius: 10px; box-shadow: 0 8px 20px rgba(17, 24, 39, .08);
+  max-height: 300px; overflow-y: auto; }
+.opciones button { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%;
+  padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; cursor: pointer;
+  font: inherit; font-size: 13.5px; text-align: left; }
+.opciones button:hover, .opciones button:focus-visible { background: #e6f2f1; outline: none; }
+.opciones .suave { font-size: 12px; }
+.sin-opciones { padding: 10px; font-size: 13px; color: #6b7280; }
+
+.socio { display: flex; align-items: center; gap: 14px; }
+.socio-datos { flex: 1; }
+.socio h2 { font-size: 17px; margin: 0; }
+.socio p { margin: 2px 0 0; font-size: 13px; }
+
+.cabecera-tabla { display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  flex-wrap: wrap; margin-bottom: 8px; }
+.cabecera-tabla h2 { margin: 0; }
+
+@media (max-width: 700px) { .socio { flex-wrap: wrap; } }

@@ -1,0 +1,10 @@
+.sin-monto td { color: #9ca3af; }
+.sin-monto b { font-weight: 500; }
+
+/* El título solo aparece al imprimir; en pantalla ya lo dice la pestaña */
+.titulo-impresion { display: none; }
+
+@media print {
+  .titulo-impresion { display: block; margin: 0 0 2px; font-size: 18px; }
+  .titulo-impresion.rango { margin-bottom: 14px; font-size: 12px; color: #6b7280; font-weight: normal; }
+}

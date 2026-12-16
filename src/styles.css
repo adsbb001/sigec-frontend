@@ -1,3 +1,15 @@
 /* You can add global styles to this file, and also import other style files */
 body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif;
   background: #f4f5f7; color: #1f2937; font-size: 14px; }
+
+
+/* Impresión: solo sale el contenido del reporte, sin menú ni controles */
+@media print {
+  body { background: #fff; }
+  .sidebar, .topbar, .no-imprimir { display: none !important; }
+  .main { margin-left: 0 !important; }
+  .contenido { padding: 0 !important; }
+  .card, .kpi, .documento { box-shadow: none !important; break-inside: avoid; }
+  .documento { border: 0 !important; max-width: none !important; margin: 0 !important; padding: 0 !important; }
+  @page { margin: 14mm; }
+}

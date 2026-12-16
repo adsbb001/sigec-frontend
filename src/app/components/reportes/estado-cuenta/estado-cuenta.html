@@ -1,0 +1,150 @@
+<div class="no-imprimir">
+  <p class="descripcion intro">Elige un socio para ver sus cargos, sus recibos y cuánto lleva generado, pagado y pendiente.</p>
+
+  <div class="selector">
+    <label for="buscar-socio">Socio</label>
+    <input
+      id="buscar-socio"
+      type="text"
+      autocomplete="off"
+      placeholder="Escribe un nombre o un documento"
+      [value]="texto()"
+      (input)="escribir($event)"
+      (focus)="listaAbierta.set(true)"
+      (blur)="listaAbierta.set(false)"
+      (keydown.escape)="listaAbierta.set(false)">
+    @if (listaAbierta()) {
+    <ul class="opciones" role="listbox">
+      @for (s of coincidencias(); track s.id) {
+      <li role="option">
+        <button type="button" (mousedown)="$event.preventDefault(); elegir(s)">
+          <b>{{ s.nombres }}</b>
+          <span class="suave">{{ s.documento }}@if (!s.activo) { · Inactivo }</span>
+        </button>
+      </li>
+      } @empty {
+      <li class="sin-opciones">Ningún socio coincide con «{{ texto() }}»</li>
+      }
+    </ul>
+    }
+  </div>
+</div>
+
+@if (error()) {
+<div class="aviso-error">{{ error() }}</div>
+}
+
+@if (cargando()) {
+<p class="vacio">Cargando estado de cuenta…</p>
+} @else if (datos(); as d) {
+<div class="imprimible">
+  <div class="card socio">
+    <div class="socio-datos">
+      <h2>{{ d.socio.nombres }}</h2>
+      <p class="suave">
+        Documento {{ d.socio.documento }}@if (d.socio.telefono) { · Tel. {{ d.socio.telefono }} }
+      </p>
+    </div>
+    <span class="badge" [class]="'badge ' + (d.socio.activo ? 'b-ok' : 'b-neutro')">
+      {{ d.socio.activo ? 'Activo' : 'Inactivo' }}
+    </span>
+    <button type="button" class="btn no-imprimir" (click)="imprimir()">Imprimir</button>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi">
+      <div class="label">Generado</div>
+      <div class="valor">{{ d.totalGenerado | currency:'PEN':'S/ ':'1.2-2' }}</div>
+      <div class="nota">Cargos emitidos, sin contar anulados</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Pagado</div>
+      <div class="valor ok">{{ d.totalPagado | currency:'PEN':'S/ ':'1.2-2' }}</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Pendiente</div>
+      <div class="valor" [class]="'valor ' + (d.totalPendiente > 0 ? 'alerta' : 'ok')">
+        {{ d.totalPendiente | currency:'PEN':'S/ ':'1.2-2' }}
+      </div>
+      @if (d.totalPendiente === 0) {
+      <div class="nota">Está al día</div>
+      }
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="cabecera-tabla">
+      <h2>Cargos</h2>
+      <div class="atajos no-imprimir">
+        @for (e of estados; track e.valor) {
+        <button type="button" class="btn btn-sm" [class.btn-primary]="filtroEstado() === e.valor"
+                (click)="filtroEstado.set(e.valor)">{{ e.texto }} ({{ cantidad(e.valor) }})</button>
+        }
+      </div>
+    </div>
+    <table>
+      <thead>
+      <tr>
+        <th>Período</th>
+        <th>Concepto</th>
+        <th>Puesto</th>
+        <th>Estado</th>
+        <th class="num">Monto</th>
+      </tr>
+      </thead>
+      <tbody>
+      @for (c of cargosVisibles(); track $index) {
+      <tr>
+        <td>{{ etiquetaPeriodo(c.periodo) }}</td>
+        <td>{{ c.concepto }}</td>
+        <td>{{ c.puesto }}</td>
+        <td><span [class]="'badge ' + claseEstado(c.estado)">{{ etiquetaEstadoCargo(c.estado) }}</span></td>
+        <td class="num">{{ c.monto | currency:'PEN':'S/ ':'1.2-2' }}</td>
+      </tr>
+      } @empty {
+      <tr><td colspan="5" class="vacio">Este socio no tiene cargos con ese estado</td></tr>
+      }
+      </tbody>
+    </table>
+    @if (d.totalAnulado > 0) {
+    <p class="pie">Los cargos anulados ({{ d.totalAnulado | currency:'PEN':'S/ ':'1.2-2' }}) no se suman al generado.</p>
+    }
+  </div>
+
+  <div class="card">
+    <h2>Recibos</h2>
+    <table>
+      <thead>
+      <tr>
+        <th>Recibo</th>
+        <th>Fecha</th>
+        <th>Método</th>
+        <th>Estado</th>
+        <th class="num">Total</th>
+        <th class="no-imprimir"></th>
+      </tr>
+      </thead>
+      <tbody>
+      @for (r of d.recibos; track r.id) {
+      <tr>
+        <td><b>{{ r.numero }}</b></td>
+        <td>{{ r.fecha | date:'dd/MM/yyyy' }}</td>
+        <td>{{ etiquetaMetodo(r.metodo) }}</td>
+        <td><span [class]="'badge ' + claseEstado(r.estado)">{{ etiquetaEstadoPago(r.estado) }}</span></td>
+        <td class="num">{{ r.total | currency:'PEN':'S/ ':'1.2-2' }}</td>
+        <td class="num no-imprimir">
+          <button type="button" class="btn btn-sm" (click)="verRecibo.emit(r.id)">Ver recibo</button>
+        </td>
+      </tr>
+      } @empty {
+      <tr><td colspan="6" class="vacio">Este socio aún no tiene recibos</td></tr>
+      }
+      </tbody>
+    </table>
+  </div>
+
+  <p class="pie">Estado de cuenta generado el {{ d.generadoEn }}</p>
+</div>
+} @else if (!error()) {
+<p class="vacio">Aún no hay un socio elegido.</p>
+}

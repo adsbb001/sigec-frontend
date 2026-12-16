@@ -1,0 +1,181 @@
+@if (error()) {
+<div class="aviso-error no-imprimir">{{ error() }}</div>
+}
+
+@if (recibo(); as r) {
+<div class="barra-acciones no-imprimir">
+  <button type="button" class="btn" (click)="volver()">← Volver a recibos</button>
+  <div class="espacio"></div>
+  <button type="button" class="btn" (click)="imprimir()">Imprimir</button>
+  <button type="button" class="btn btn-primary" [disabled]="generandoPdf()" (click)="descargarPdf(r)">
+    {{ generandoPdf() ? 'Generando…' : 'Exportar PDF' }}
+  </button>
+</div>
+
+<article class="documento imprimible" aria-label="Recibo de pago {{ r.numero }}">
+  <header class="doc-cabecera">
+    <div class="doc-marca">
+      <div class="logo">MC</div>
+      <div>
+        <b>SIGEC · Mercado Central</b>
+        <span>Asociación de comerciantes</span>
+      </div>
+    </div>
+    <div class="doc-numero">
+      <span>Recibo de pago</span>
+      <b>{{ r.numero }}</b>
+    </div>
+  </header>
+
+  @if (r.estado === 'ANULADO') {
+  <div class="sello" aria-label="Recibo anulado">Anulado</div>
+  }
+
+  <dl class="doc-datos">
+    <div class="socio">
+      <dt>Socio</dt>
+      @for (s of r.socios; track s.documento) {
+      <dd><b>{{ s.nombres }}</b><span class="suave"> · Documento {{ s.documento }}</span></dd>
+      } @empty {
+      <dd><b>Asociación</b><span class="suave"> · Puestos de la asociación</span></dd>
+      }
+    </div>
+    <div>
+      <dt>Fecha</dt>
+      <dd>{{ r.fecha | date:'dd/MM/yyyy' }}</dd>
+    </div>
+    <div>
+      <dt>Método de pago</dt>
+      <dd>{{ etiquetaMetodo(r.metodo) }}</dd>
+    </div>
+    <div>
+      <dt>Estado</dt>
+      <dd><span [class]="'badge ' + claseEstado(r.estado)">{{ etiquetaEstadoPago(r.estado) }}</span></dd>
+    </div>
+    <div>
+      <dt>Cajero</dt>
+      <dd>{{ r.cajero }}</dd>
+    </div>
+  </dl>
+
+  <table class="doc-lineas">
+    <thead>
+    <tr>
+      <th>Concepto</th>
+      <th>Puesto</th>
+      <th>Período</th>
+      <th class="num">Monto</th>
+    </tr>
+    </thead>
+    <tbody>
+    @for (l of r.lineas; track $index) {
+    <tr>
+      <td>{{ l.concepto }}</td>
+      <td>{{ l.puesto }}</td>
+      <td>{{ etiquetaPeriodo(l.periodo) }}</td>
+      <td class="num">{{ l.monto | currency:'PEN':'S/ ':'1.2-2' }}</td>
+    </tr>
+    }
+    </tbody>
+  </table>
+
+  <div class="doc-total">
+    <span>Total pagado</span>
+    <b>{{ r.total | currency:'PEN':'S/ ':'1.2-2' }}</b>
+  </div>
+
+  @if (r.estado === 'ANULADO' && r.motivoAnulacion) {
+  <p class="doc-anulacion">Motivo de anulación: {{ r.motivoAnulacion }}</p>
+  }
+
+  <p class="doc-aviso">
+    Recibo interno de la asociación. No es una boleta ni una factura electrónica (SUNAT).
+  </p>
+</article>
+
+} @else if (cargandoRecibo()) {
+<p class="vacio">Abriendo recibo…</p>
+} @else {
+
+<p class="descripcion intro">Busca un recibo y ábrelo para verlo, imprimirlo o exportarlo a PDF.</p>
+
+<div class="filtros">
+  <label class="filtro">
+    <span>Buscar</span>
+    <input type="search" placeholder="N° de recibo, socio o documento" [value]="filtros().busqueda"
+           (input)="cambiar('busqueda', $event)">
+  </label>
+  <label class="filtro">
+    <span>Desde</span>
+    <input type="date" [value]="filtros().desde" (change)="cambiar('desde', $event)">
+  </label>
+  <label class="filtro">
+    <span>Hasta</span>
+    <input type="date" [value]="filtros().hasta" (change)="cambiar('hasta', $event)">
+  </label>
+  <label class="filtro">
+    <span>Método de pago</span>
+    <select (change)="cambiar('metodo', $event)">
+      @for (o of metodos; track o.valor) {
+      <option [value]="o.valor" [selected]="o.valor === filtros().metodo">{{ o.texto }}</option>
+      }
+    </select>
+  </label>
+  <label class="filtro">
+    <span>Estado</span>
+    <select (change)="cambiar('estado', $event)">
+      @for (o of estados; track o.valor) {
+      <option [value]="o.valor" [selected]="o.valor === filtros().estado">{{ o.texto }}</option>
+      }
+    </select>
+  </label>
+  <button type="button" class="btn" [disabled]="!hayFiltros()" (click)="limpiar()">Limpiar filtros</button>
+</div>
+
+<div class="card">
+  <table>
+    <thead>
+    <tr>
+      <th>Recibo</th>
+      <th>Fecha</th>
+      <th>Socio</th>
+      <th>Método</th>
+      <th>Estado</th>
+      <th class="num">Total</th>
+      <th></th>
+    </tr>
+    </thead>
+    <tbody>
+    @if (cargando()) {
+    <tr><td colspan="7" class="vacio">Cargando…</td></tr>
+    } @else {
+    @for (r of visibles(); track r.id) {
+    <tr class="fila" (click)="abrir(r.id)">
+      <td><b>{{ r.numero }}</b></td>
+      <td>{{ r.fecha | date:'dd/MM/yyyy' }}</td>
+      <td>{{ r.socio }}</td>
+      <td>{{ etiquetaMetodo(r.metodo) }}</td>
+      <td><span [class]="'badge ' + claseEstado(r.estado)">{{ etiquetaEstadoPago(r.estado) }}</span></td>
+      <td class="num">{{ r.total | currency:'PEN':'S/ ':'1.2-2' }}</td>
+      <td class="num">
+        <button type="button" class="btn btn-sm" (click)="abrir(r.id); $event.stopPropagation()">Abrir</button>
+      </td>
+    </tr>
+    } @empty {
+    <tr><td colspan="7" class="vacio">No hay recibos con los filtros indicados</td></tr>
+    }
+    }
+    </tbody>
+  </table>
+</div>
+
+@if (lista().length > 0) {
+<div class="paginacion">
+  <span class="suave">{{ lista().length }} {{ lista().length === 1 ? 'recibo' : 'recibos' }}</span>
+  <div class="espacio"></div>
+  <button type="button" class="btn btn-sm" [disabled]="pagina() === 0" (click)="cambiarPagina(-1)">Anterior</button>
+  <span class="suave">Página {{ pagina() + 1 }} de {{ totalPaginas() }}</span>
+  <button type="button" class="btn btn-sm" [disabled]="pagina() >= totalPaginas() - 1" (click)="cambiarPagina(1)">Siguiente</button>
+</div>
+}
+}
