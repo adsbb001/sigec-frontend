@@ -1,0 +1,48 @@
+.intro { margin-bottom: 10px; }
+.filtro input[type="search"] { min-width: 260px; }
+
+.fila { cursor: pointer; }
+.paginacion { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.paginacion .espacio { flex: 1; }
+
+/* ---- Documento del recibo: se ve como una hoja */
+.documento { position: relative; max-width: 720px; margin: 0 auto 24px; background: #fff;
+  border: 1px solid #d9dde2; border-radius: 6px; padding: 32px 36px;
+  box-shadow: 0 2px 14px rgba(17, 24, 39, .07); }
+
+.doc-cabecera { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
+  padding-bottom: 16px; border-bottom: 2px solid #0f766e; }
+.doc-marca { display: flex; align-items: center; gap: 10px; }
+.doc-marca .logo { width: 38px; height: 38px; border-radius: 8px; background: #0f766e; color: #fff;
+  display: flex; align-items: center; justify-content: center; font-weight: 700; }
+.doc-marca b { display: block; font-size: 14px; }
+.doc-marca span { font-size: 12px; color: #6b7280; }
+.doc-numero { text-align: right; }
+.doc-numero span { display: block; font-size: 12px; color: #6b7280; }
+.doc-numero b { font-size: 24px; color: #0f766e; font-variant-numeric: tabular-nums; }
+
+.sello { position: absolute; top: 96px; right: 40px; transform: rotate(-9deg); border: 3px solid #b91c1c;
+  color: #b91c1c; border-radius: 6px; padding: 2px 14px; font-size: 22px; font-weight: 800;
+  letter-spacing: 3px; text-transform: uppercase; opacity: .8; pointer-events: none; }
+
+.doc-datos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 24px; margin: 20px 0; }
+.doc-datos .socio { grid-column: 1 / -1; }
+.doc-datos dt { font-size: 12px; color: #6b7280; margin-bottom: 2px; }
+.doc-datos dd { margin: 0 0 2px; font-size: 14px; }
+
+.doc-lineas { margin-top: 4px; }
+.doc-lineas tbody tr:hover td { background: transparent; }
+
+.doc-total { display: flex; justify-content: flex-end; align-items: baseline; gap: 16px;
+  margin-top: 14px; padding: 12px 10px 0; border-top: 2px solid #1f2937; }
+.doc-total span { font-size: 13px; font-weight: 600; }
+.doc-total b { font-size: 24px; color: #0f766e; font-variant-numeric: tabular-nums; }
+
+.doc-anulacion { margin: 12px 0 0; font-size: 13px; color: #991b1b; }
+.doc-aviso { margin: 22px 0 0; padding-top: 12px; border-top: 1px dashed #d9dde2; font-size: 12px; color: #6b7280; }
+
+@media (max-width: 700px) {
+  .documento { padding: 20px 16px; }
+  .doc-datos { grid-template-columns: 1fr; }
+  .sello { top: 120px; right: 16px; }
+}

@@ -1,54 +1,116 @@
-export type ClaveReporte = 'socios' | 'puestos' | 'conceptos' | 'cargos' | 'lotes' | 'caja';
+import { EstadoCargo } from './cargo';
+import { EstadoPago, MetodoPago } from './pago';
 
-export type FilaReporte = Record<string, string | number | null>;
+// ---- Estado de cuenta por socio
+export interface EstadoCuenta {
+  socio: {
+    id: number;
+    documento: string;
+    nombres: string;
+    telefono: string | null;
+    activo: boolean;
+  };
+  generadoEn: string;
+  totalGenerado: number;
+  totalPagado: number;
+  totalPendiente: number;
+  totalAnulado: number;
+  cargos: EstadoCuentaCargo[];
+  recibos: EstadoCuentaRecibo[];
+}
 
-export interface Reporte {
-  titulo: string;
+export interface EstadoCuentaCargo {
+  periodo: string;
+  concepto: string;
+  puesto: string;
+  estado: EstadoCargo;
+  monto: number;
+}
+
+export interface EstadoCuentaRecibo {
+  id: number;
+  numero: string;
+  fecha: string;
+  metodo: MetodoPago;
+  estado: EstadoPago;
+  total: number;
+}
+
+// ---- Recibos
+export interface ReciboResumen {
+  id: number;
+  numero: string;
+  fecha: string;
+  socio: string;
+  metodo: MetodoPago;
+  estado: EstadoPago;
+  total: number;
+}
+
+export interface FiltrosRecibo {
+  busqueda: string;
+  desde: string;
+  hasta: string;
+  metodo: MetodoPago | '';
+  estado: EstadoPago | '';
+}
+
+// Recibo de pago INTERNO (no es un comprobante SUNAT)
+export interface Recibo {
+  id: number;
+  numero: string;
+  fecha: string;
+  emitidoEn: string | null;
+  cajero: string;
+  metodo: MetodoPago;
+  estado: EstadoPago;
+  total: number;
+  anuladoEn: string | null;
+  motivoAnulacion: string | null;
+  socios: { documento: string; nombres: string }[];
+  lineas: { concepto: string; puesto: string; periodo: string; monto: number }[];
+}
+
+// ---- Resúmenes
+export type DimensionRecaudacion = 'periodo' | 'metodo' | 'concepto';
+
+export interface Recaudacion {
   filtros: string;
   generadoEn: string;
-  resumen: Record<string, number>;
-  filas: FilaReporte[];
+  totalRecaudado: number;
+  recibos: number;
+  items: number;
+  promedioPorRecibo: number;
+  recibosAnulados: number;
+  filas: FilaRecaudacion[];
 }
 
-
-export type TipoColumna = 'texto' | 'entero' | 'moneda' | 'estado';
-
-export interface ColumnaReporte {
-  campo: string;
-  titulo: string;
-  tipo?: TipoColumna;
-  destacada?: boolean;
-}
-
-export interface ItemResumen {
-  campo: string;
-  titulo: string;
-  tipo: 'entero' | 'moneda';
-  tono?: 'ok' | 'acento' | 'alerta' | 'mal';
-}
-
-export type TipoFiltro = 'select' | 'mes' | 'fecha' | 'texto';
-
-export interface OpcionFiltro {
-  valor: string;
-  texto: string;
-}
-
-export interface FiltroReporte {
+export interface FilaRecaudacion {
   clave: string;
   etiqueta: string;
-  tipo: TipoFiltro;
-  opciones?: OpcionFiltro[];
-  dinamico?: 'conceptos';
-  placeholder?: string;
-  porDefecto?: 'hoy';
+  cantidad: number;
+  monto: number;
+  porcentaje: number;
 }
 
-export interface DefinicionReporte {
-  clave: ClaveReporte;
-  nombre: string;
-  descripcion: string;
-  filtros: FiltroReporte[];
-  columnas: ColumnaReporte[];
-  resumen: ItemResumen[];
+export interface FilaMorosidad {
+  etiqueta: string;
+  cargos: number;
+  socios: number;
+  monto: number;
+  porcentaje: number;
+}
+
+export interface Morosidad {
+  generadoEn: string;
+  periodoActual: string;
+  deudaVencida: number;
+  deudaVigente: number;
+  cargosVencidos: number;
+  sociosMorosos: number;
+  sociosActivos: number;
+  tasaMorosidad: number;
+  porAntiguedad: FilaMorosidad[];
+  porConcepto: FilaMorosidad[];
+  porSeccion: FilaMorosidad[];
 }

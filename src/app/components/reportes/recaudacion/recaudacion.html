@@ -1,0 +1,94 @@
+<div class="barra-acciones no-imprimir">
+  <p class="descripcion">{{ textos().descripcion }} Solo cuentan los recibos emitidos.</p>
+  <div class="espacio"></div>
+  <button type="button" class="btn" [disabled]="!datos()" (click)="imprimir()">Imprimir</button>
+</div>
+
+<div class="filtros no-imprimir">
+  <label class="filtro">
+    <span>Desde</span>
+    <input type="date" [value]="desde()" [max]="hasta()" (change)="cambiar('desde', $event)">
+  </label>
+  <label class="filtro">
+    <span>Hasta</span>
+    <input type="date" [value]="hasta()" [min]="desde()" (change)="cambiar('hasta', $event)">
+  </label>
+  <div class="atajos">
+    <button type="button" class="btn btn-sm" (click)="esteMes()">Este mes</button>
+    <button type="button" class="btn btn-sm" (click)="ultimosTresMeses()">Últimos 3 meses</button>
+    <button type="button" class="btn btn-sm" (click)="esteAnio()">Este año</button>
+    <button type="button" class="btn btn-sm" (click)="todo()">Todo</button>
+  </div>
+</div>
+
+@if (error()) {
+<div class="aviso-error">{{ error() }}</div>
+}
+
+<div class="imprimible">
+  <h2 class="titulo-impresion">{{ textos().titulo }}</h2>
+  <p class="titulo-impresion rango">{{ rangoTexto() }}</p>
+
+  @if (datos(); as d) {
+  <div class="kpis">
+    <div class="kpi">
+      <div class="label">Total recaudado</div>
+      <div class="valor acento">{{ d.totalRecaudado | currency:'PEN':'S/ ':'1.2-2' }}</div>
+      <div class="nota">{{ rangoTexto() }}</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Recibos emitidos</div>
+      <div class="valor">{{ d.recibos | number:'1.0-0' }}</div>
+      @if (d.recibosAnulados > 0) {
+      <div class="nota">{{ d.recibosAnulados }} anulados, no se cuentan</div>
+      }
+    </div>
+    <div class="kpi">
+      <div class="label">Ítems cobrados</div>
+      <div class="valor">{{ d.items | number:'1.0-0' }}</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Promedio por recibo</div>
+      <div class="valor">{{ d.promedioPorRecibo | currency:'PEN':'S/ ':'1.2-2' }}</div>
+    </div>
+  </div>
+  }
+
+  <div class="card">
+    <table>
+      <thead>
+      <tr>
+        <th>{{ textos().columna }}</th>
+        <th class="num">{{ textos().cantidad }}</th>
+        <th class="num">Recaudado</th>
+        <th>Participación</th>
+      </tr>
+      </thead>
+      <tbody>
+      @if (cargando() && !datos()) {
+      <tr><td colspan="4" class="vacio">Cargando…</td></tr>
+      } @else if (!datos() || datos()!.filas.length === 0) {
+      <tr><td colspan="4" class="vacio">No hay recibos emitidos en el rango elegido</td></tr>
+      } @else {
+      @for (f of datos()!.filas; track f.clave) {
+      <tr [class.sin-monto]="f.monto === 0">
+        <td><b>{{ etiqueta(f) }}</b></td>
+        <td class="num">{{ f.cantidad | number:'1.0-0' }}</td>
+        <td class="num">{{ f.monto | currency:'PEN':'S/ ':'1.2-2' }}</td>
+        <td>
+          <div class="barra" role="img" [attr.aria-label]="f.porcentaje + ' por ciento del total'">
+            <div class="pista"><div class="relleno" [style.width.%]="ancho(f)"></div></div>
+            <span class="pct">{{ f.porcentaje | number:'1.1-1' }}%</span>
+          </div>
+        </td>
+      </tr>
+      }
+      }
+      </tbody>
+    </table>
+  </div>
+
+  @if (datos(); as d) {
+  <p class="pie">Generado el {{ d.generadoEn }} · {{ d.filtros }}</p>
+  }
+</div>

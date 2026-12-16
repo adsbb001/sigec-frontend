@@ -1,129 +1,25 @@
-<div class="tabs" role="tablist" aria-label="Reportes">
-  @for (d of definiciones; track d.clave) {
-  <button
-    type="button"
-    role="tab"
-    class="tab"
-    [class.activa]="d.clave === definicion().clave"
-    [attr.aria-selected]="d.clave === definicion().clave"
-    (click)="seleccionar(d)">
-    {{ d.nombre }}
-  </button>
-  }
-</div>
-
-<div class="cabecera">
-  <p class="descripcion">{{ definicion().descripcion }}</p>
-  <div class="espacio"></div>
-  <button class="btn" [disabled]="cargando() || generandoPdf() || !datos()" (click)="verPdf()">
-    Ver PDF
-  </button>
-  <button class="btn btn-primary" [disabled]="cargando() || generandoPdf() || !datos()" (click)="descargarPdf()">
-    {{ generandoPdf() ? 'Generando…' : 'Exportar PDF' }}
-  </button>
-</div>
-
-<div class="filtros">
-  @for (f of definicion().filtros; track f.clave) {
-  <label class="filtro">
-    <span>{{ f.etiqueta }}</span>
-    @switch (f.tipo) {
-    @case ('select') {
-    <select (change)="cambiar(f.clave, $event)">
-      @for (o of opcionesDe(f); track o.valor) {
-      <option [value]="o.valor" [selected]="o.valor === (valores()[f.clave] ?? '')">{{ o.texto }}</option>
-      }
-    </select>
+<div class="menu no-imprimir" role="tablist" aria-label="Reportes">
+  <div class="grupo">
+    <span class="grupo-titulo">Consultas</span>
+    @for (o of consultas; track o.clave) {
+    <button type="button" role="tab" class="tab" [class.activa]="o.clave === activa()"
+            [attr.aria-selected]="o.clave === activa()" (click)="elegir(o.clave)">{{ o.nombre }}</button>
     }
-    @case ('mes') {
-    <input type="month" [value]="valores()[f.clave] ?? ''" (change)="cambiar(f.clave, $event)">
-    }
-    @case ('fecha') {
-    <input type="date" [value]="valores()[f.clave] ?? ''" (change)="cambiar(f.clave, $event)">
-    }
-    @default {
-    <input
-      type="text"
-      [placeholder]="f.placeholder ?? ''"
-      [value]="valores()[f.clave] ?? ''"
-      (input)="cambiar(f.clave, $event)">
-    }
-    }
-  </label>
-  }
-  <button class="btn" (click)="limpiar()">Limpiar filtros</button>
-</div>
-
-@if (error()) {
-<div class="aviso-error">{{ error() }}</div>
-}
-
-@if (datos(); as d) {
-<div class="kpis">
-  @for (r of definicion().resumen; track r.campo) {
-  <div class="kpi">
-    <div class="label">{{ r.titulo }}</div>
-    <div class="valor" [class]="'valor ' + (r.tono ?? '')">
-      @if (r.tipo === 'moneda') {
-      {{ d.resumen[r.campo] ?? 0 | currency:'PEN':'S/ ':'1.2-2' }}
-      } @else {
-      {{ d.resumen[r.campo] ?? 0 | number:'1.0-0' }}
-      }
-    </div>
   </div>
-  }
-</div>
-}
-
-<div class="card">
-  <table>
-    <thead>
-    <tr>
-      @for (c of definicion().columnas; track c.campo) {
-      <th [class.num]="c.tipo === 'entero' || c.tipo === 'moneda'">{{ c.titulo }}</th>
-      }
-    </tr>
-    </thead>
-    <tbody>
-    @if (cargando()) {
-    <tr><td [attr.colspan]="definicion().columnas.length" class="vacio">Cargando…</td></tr>
-    } @else if (!datos() || datos()!.filas.length === 0) {
-    <tr><td [attr.colspan]="definicion().columnas.length" class="vacio">Sin resultados con los filtros indicados</td></tr>
-    } @else {
-    @for (fila of datos()!.filas; track $index) {
-    <tr>
-      @for (c of definicion().columnas; track c.campo) {
-      @switch (c.tipo) {
-      @case ('moneda') {
-      <td class="num">{{ fila[c.campo] | currency:'PEN':'S/ ':'1.2-2' }}</td>
-      }
-      @case ('entero') {
-      <td class="num">{{ fila[c.campo] | number:'1.0-0' }}</td>
-      }
-      @case ('estado') {
-      <td><span class="badge" [class]="'badge ' + claseEstado(fila[c.campo])">{{ fila[c.campo] }}</span></td>
-      }
-      @default {
-      <td>
-        @if (c.destacada) {
-        <b>{{ fila[c.campo] ?? '—' }}</b>
-        } @else {
-        {{ fila[c.campo] ?? '—' }}
-        }
-      </td>
-      }
-      }
-      }
-    </tr>
+  <div class="grupo">
+    <span class="grupo-titulo">Resúmenes</span>
+    @for (o of resumenes; track o.clave) {
+    <button type="button" role="tab" class="tab" [class.activa]="o.clave === activa()"
+            [attr.aria-selected]="o.clave === activa()" (click)="elegir(o.clave)">{{ o.nombre }}</button>
     }
-    }
-    </tbody>
-  </table>
+  </div>
 </div>
 
-@if (datos(); as d) {
-<p class="pie">
-  {{ d.filas.length }} {{ d.filas.length === 1 ? 'registro' : 'registros' }} ·
-  Generado el {{ d.generadoEn }} · Filtros: {{ d.filtros }}
-</p>
+@switch (activa()) {
+  @case ('estado-cuenta') { <app-estado-cuenta (verRecibo)="verRecibo($event)" /> }
+  @case ('recibos') { <app-recibos [abrirId]="reciboAbierto()" /> }
+  @case ('periodo') { <app-recaudacion dimension="periodo" /> }
+  @case ('metodo') { <app-recaudacion dimension="metodo" /> }
+  @case ('concepto') { <app-recaudacion dimension="concepto" /> }
+  @case ('morosidad') { <app-morosidad /> }
 }
