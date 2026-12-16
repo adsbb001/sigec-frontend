@@ -1,59 +1,128 @@
-# SigecFrontend
+# SIGEC Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+Interfaz web de **SIGEC** (Sistema de Gestión de Cobranzas), desarrollada con Angular para administrar socios, puestos, conceptos de cobro, cargos, pagos y reportes de una asociación de comerciantes.
 
-## Development server
+## Funcionalidades
 
-To start a local development server, run:
+- Inicio de sesión con autenticación por token JWT.
+- Panel general con indicadores operativos y alertas.
+- Gestión de socios y puestos.
+- Gestión de conceptos de cobro.
+- Emisión individual y masiva de cargos.
+- Historial y anulación de lotes de emisión.
+- Registro de pagos, recibos internos y cobros parciales del día.
+- Consulta de estado de cuenta, recibos, recaudación y morosidad.
+- Administración de usuarios con roles `ADMIN` y `TESORERO`.
+- Rutas protegidas y cierre automático de sesión ante respuestas HTTP 401.
 
-```bash
-ng serve
+## Tecnologías
+
+- Angular 22.3
+- TypeScript 6
+- RxJS 7
+- Angular Router
+- Angular HTTP Client e interceptores funcionales
+- Señales y propiedades computadas de Angular
+- Formularios reactivos
+- Vitest a través de Angular CLI
+
+## Requisitos
+
+- Node.js compatible con Angular 22.
+- npm.
+- Backend SIGEC disponible en `http://localhost:8080`.
+
+La dirección del backend está configurada directamente en los servicios HTTP de `src/app/services/`. Actualmente se usa:
+
+```text
+http://localhost:8080/api
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Instalación
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Desde la raíz del proyecto:
 
 ```bash
-ng generate component component-name
+npm ci
+npm start
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+La aplicación de desarrollo queda disponible en `http://localhost:4200/`.
+
+Para iniciar con una configuración distinta a la predeterminada:
 
 ```bash
-ng generate --help
+npm run ng -- serve
 ```
 
-## Building
+## Scripts disponibles
 
-To build the project run:
+| Comando | Descripción |
+| --- | --- |
+| `npm start` | Ejecuta el servidor de desarrollo. |
+| `npm run build` | Genera el build de producción en `dist/sigec-frontend/browser/`. |
+| `npm run watch` | Genera el build de desarrollo y continúa observando cambios. |
+| `npm test -- --watch=false` | Ejecuta las pruebas unitarias una sola vez. |
+| `npm run ng -- <comando>` | Ejecuta cualquier comando del Angular CLI. |
+
+## Acceso y permisos
+
+- Todas las pantallas operativas exigen una sesión activa.
+- `/login` solo está disponible para usuarios no autenticados.
+- `/usuarios` exige el rol `ADMIN`.
+- El token recibido en el inicio de sesión se conserva en `localStorage` y se agrega automáticamente a las solicitudes HTTP.
+- Ante un error 401 en una solicitud autenticada, la sesión se elimina y la aplicación redirige a `/login`.
+
+## Rutas principales
+
+| Ruta | Pantalla |
+| --- | --- |
+| `/login` | Inicio de sesión |
+| `/panel` | Panel general |
+| `/socios` | Gestión de socios |
+| `/puestos` | Gestión de puestos |
+| `/conceptos` | Conceptos de cobro |
+| `/cargos` | Cargos emitidos |
+| `/carga-masiva` | Generación masiva de cargos |
+| `/lotes` | Lotes de emisión |
+| `/caja` | Caja y registro de pagos |
+| `/reportes` | Estado de cuenta y reportes |
+| `/usuarios` | Gestión de usuarios |
+
+## Reportes disponibles
+
+- Estado de cuenta de un socio.
+- Consulta de recibos con filtros.
+- Recaudación agrupada por período.
+- Recaudación agrupada por método de pago.
+- Recaudación agrupada por concepto.
+- Resumen de morosidad.
+- Descarga del PDF de un recibo.
+
+## Estructura resumida
+
+```text
+src/
+├── app/
+│   ├── components/     Pantallas y componentes standalone
+│   ├── guards/         Protección de rutas
+│   ├── interceptors/   Autenticación HTTP
+│   ├── models/         Tipos del dominio
+│   └── services/       Clientes HTTP del backend
+├── main.ts
+└── styles.css
+```
+
+## Desarrollo
+
+Los componentes siguen una estructura por funcionalidad. Cada vista puede incluir sus archivos TypeScript, HTML y CSS, y las pruebas correspondientes se colocan junto al componente.
+
+Ejemplo para crear una nueva pantalla:
 
 ```bash
-ng build
+npm run ng -- generate component components/nombre-componente
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+## Documentación técnica
 
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+La descripción detallada de rutas, servicios, modelos, validaciones y arquitectura se encuentra en [documentacion.md](./documentacion.md).
